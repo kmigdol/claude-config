@@ -115,17 +115,23 @@ other lanes, then research and write it the same way.
       error means the migration is missing: skip Step 0 with a digest line and carry on.
    b. `classify-generic` on the product file, then `skip --from-file --only-generic --reason
       "generic category word (NEX-564 check)" --by catalog-audit-routine --apply`.
-   c. Triage agents over every non-generic name (~20 per batch, one brand's groups together, all in
+   b2. `precheck-unmatched` on the product file (NEX-1166; read-only, through `prod-run.sh`, about
+      100 seconds). Entries with `precheck.hold: true` (`rx_brand`, `open_twin`) stay out of the
+      triage batches and go in the digest's `held:` count; `hold: false` is a hint the agents see.
+   c. Triage agents over every non-generic, non-held name (~20 per batch, one brand's groups together, all in
       one message, opus, background) with SKILL.md's **unmatched triage agent prompt** verbatim, plus
       read-only `products.json` / `tags.json` the agents SEARCH with jq (never read whole).
    c2. **Consolidate before acting**: overlapping concepts must agree or both become `unclear`; a
       low-confidence verdict whose reason says the quotes contradict its target becomes `unclear`.
-   d. Act per verdict: `new_sku` → `propose-product --routine` (one call per brand, `--new-brand`
-      when the brand isn't carried); `existing_spelling` → the same call with `--alias-of
-      <target_product_id>` after that product's `--spelling`s; `generic` → `skip --name … [--brand
-      …]`; `rx` → `skip --reason "Rx-only product"`; tags → ONE `propose-tag --routine` call for all
-      `new_tag` + `existing_tag_spelling`; `unclear` → nothing. A `propose-*` exit 1 that refused
-      every name is a per-name result, not a failure.
+   d. Act per verdict. **Every product verdict of the day goes in ONE `propose-product --plan-file
+      <run dir>/propose/plan.json --result-file … --routine` call (NEX-1166), never one call per
+      brand**: a dry run first, read its result file, then the same line with `--apply`. The plan
+      holds one `brands` entry per (brand, vertical): `new_sku` → a product with its `spellings`
+      (`new_brand: true` when the brand isn't carried); `existing_spelling` → the same with
+      `alias_of: <target_product_id>`. `generic` → `skip --name … [--brand …]`; `rx` → `skip
+      --reason "Rx-only product"`; tags → ONE `propose-tag --routine` call for all `new_tag` +
+      `existing_tag_spelling`; `unclear` → nothing. A `propose-*` exit 1 that refused every name
+      is a per-name result, not a failure (read the refusals in the result file).
    e. `research-dossier --mechanical --proposal-id …` on the filed product (and brand-head) ids;
       write the ids to `triaged-ids-<lane>.txt`.
    f. **Mondays only:** the classified gap report (`unmatched --limit 1000 --quotes 0` →
