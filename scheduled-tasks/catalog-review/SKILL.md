@@ -34,7 +34,7 @@ tomorrow's triage and is revertible (`unskip`). Its unattended commands, and not
 `propose-product … --routine` and `propose-tag … --routine` (dry run, then the identical line with
 `--apply`; never `--refile-rejected`); `research-dossier --mechanical --proposal-id <ids filed this
 run>` (LLM-free). Read-only `SELECT`s for the triage catalog files. Pipeline commands reach prod as
-`cd /Users/kayleigh/dev/nextbest && railway run --service nextbest --environment production --
+`cd /Users/kayleigh/dev/nextbest && infra/lightsail/prod-run.sh
 pipeline/.venv/bin/python -m nextbest …`.
 
 **If the permission classifier blocks any production write (a `propose-*` / `skip` `--apply`,
@@ -197,7 +197,7 @@ other lanes, then research and write it the same way.
 
    ```
    cd /Users/kayleigh/dev/nextbest/frontend && npx -y tsx scripts/proposal-queue.ts inci-input --queue /private/tmp/catalog-audit-<date>/queue-new_product.json --out /private/tmp/catalog-audit-<date>/inci --batch-size 10
-   cd /Users/kayleigh/dev/nextbest && railway run --service nextbest -- pipeline/.venv/bin/python -m nextbest inci-gap --write-batches /private/tmp/catalog-audit-<date>/inci-gap --batch-size 10
+   cd /Users/kayleigh/dev/nextbest && infra/lightsail/prod-run.sh pipeline/.venv/bin/python -m nextbest inci-gap --write-batches /private/tmp/catalog-audit-<date>/inci-gap --batch-size 10
    ```
 
    The second command is read-only against production; record the coverage and `overdue` lines it
@@ -233,8 +233,8 @@ other lanes, then research and write it the same way.
 
    ```
    cd /Users/kayleigh/dev/nextbest && pipeline/.venv/bin/python -m nextbest inci-spot-check /private/tmp/catalog-audit-<date>/inci-gap/*_output.json --out /private/tmp/catalog-audit-<date>/inci-gap/checked
-   cd /Users/kayleigh/dev/nextbest && railway run --service nextbest -- pipeline/.venv/bin/python -m nextbest load-inci /private/tmp/catalog-audit-<date>/inci-gap/checked/*_checked.json
-   cd /Users/kayleigh/dev/nextbest && railway run --service nextbest -- pipeline/.venv/bin/python -m nextbest load-inci /private/tmp/catalog-audit-<date>/inci-gap/checked/*_checked.json --apply --coverage
+   cd /Users/kayleigh/dev/nextbest && infra/lightsail/prod-run.sh pipeline/.venv/bin/python -m nextbest load-inci /private/tmp/catalog-audit-<date>/inci-gap/checked/*_checked.json
+   cd /Users/kayleigh/dev/nextbest && infra/lightsail/prod-run.sh pipeline/.venv/bin/python -m nextbest load-inci /private/tmp/catalog-audit-<date>/inci-gap/checked/*_checked.json --apply --coverage
    ```
 
    - Run the dry run and read its plan BEFORE the apply. **If the chip-row `delete` count is not 0,
